@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제비뽑기 · 당첨자 추첨기 (온라인 랜덤 뽑기, 무료)</title>
+<meta name="description" content="당첨·꽝 장수를 정하고 카드를 한 장씩 뒤집는 무료 온라인 제비뽑기, 댓글 명단을 붙여 넣어 당첨자·예비 당첨자를 뽑는 당첨자 추첨기. 중복 이름 제거, 결과 복사.">
+<link rel="canonical" href="https://kyoobaeklee.github.io/draw-lots/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="제비뽑기 · 당첨자 추첨기 — 먼저 뽑든 나중에 뽑든 같은 확률">
+<meta property="og:description" content="암호용 난수로 섞은 온라인 제비뽑기와 이벤트 당첨자 추첨. 당첨·예비 당첨자, 중복 이름 제거, 결과 복사.">
+<meta property="og:url" content="https://kyoobaeklee.github.io/draw-lots/">
+<meta property="og:locale" content="ko_KR">
+<style>
+  :root { --c:#1f6feb; --bg:#f6f8fa; --warn:#cf222e; --ok:#1a7f37; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif; background:var(--bg); color:#1f2328; line-height:1.6; }
+  main { max-width:640px; margin:0 auto; padding:16px; }
+  h1 { font-size:1.4rem; margin:8px 0 4px; }
+  h2 { font-size:1.15rem; margin-top:32px; }
+  h3 { font-size:1rem; margin:16px 0 4px; }
+  .card { background:#fff; border:1px solid #d0d7de; border-radius:12px; padding:16px; margin:16px 0; }
+  label { display:block; font-weight:600; margin:12px 0 4px; }
+  input, select { width:100%; font-size:1.1rem; padding:9px; border:1px solid #d0d7de; border-radius:8px; background:#fff; }
+  .row { display:flex; gap:8px; } .row > div { flex:1; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; }
+  td, th { padding:8px 4px; border-bottom:1px solid #eaeef2; text-align:left; }
+  td:last-child, th:last-child { text-align:right; font-weight:600; }
+  tr.big td { font-size:1.2rem; color:var(--c); }
+  .sub { color:#59636e; font-size:.9rem; }
+  a.next { display:block; background:#fff; border:1px solid var(--c); border-radius:12px; padding:12px 16px; margin:8px 0; color:var(--c); font-weight:600; text-decoration:none; }
+  .src { background:#fff8e1; border:1px solid #f0d58c; border-radius:12px; padding:12px 16px; font-size:.9rem; }
+  footer { color:#59636e; font-size:.85rem; margin:32px 0; }
+  textarea { width:100%; font-size:1rem; padding:9px; border:1px solid #d0d7de; border-radius:8px; font-family:inherit; }
+  button { font-size:1rem; padding:10px 14px; border-radius:8px; border:1px solid var(--c); background:var(--c); color:#fff; font-weight:600; cursor:pointer; }
+  button.ghost { background:#fff; color:var(--c); }
+  .chk { display:flex; gap:8px; align-items:center; font-weight:400; } .chk input { width:auto; }
+  .row > div { min-width:0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(58px,1fr)); gap:8px; margin:12px 0; }
+  .lot { aspect-ratio:3/4; padding:4px; font-size:1rem; background:#8250df; border-color:#8250df; color:#fff; overflow:hidden; word-break:break-all; }
+  .lot.open { background:#fff; color:#59636e; border-color:#d0d7de; cursor:default; font-size:.9rem; }
+  .lot.open.win { background:#fff8e1; color:var(--warn); border-color:#f0d58c; font-weight:800; }
+  ol { margin:6px 0 0; padding-left:22px; }
+  #wout b { color:var(--c); }
+  .err { color:var(--warn); font-weight:600; }
+</style>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9707890119479925" crossorigin="anonymous"></script>
+</head>
+<body>
+<main>
+<h1>제비뽑기 · 당첨자 추첨기</h1>
+<p class="sub">당첨과 꽝 장수를 정해 카드를 한 장씩 뒤집는 <b>제비뽑기</b>, 댓글·참가자 명단에서 당첨자를 고르는 <b>당첨자 추첨</b>을 한 페이지에서 합니다. 모든 계산은 휴대폰 안에서만 이뤄지고 어디에도 저장되지 않습니다.</p>
+
+<section class="card" aria-label="제비뽑기">
+  <h2 style="margin-top:0">제비뽑기</h2>
+  <label for="deck">제비 구성 (한 줄에 하나 또는 쉼표로, <b>이름*장수</b>, 최대 100장)</label>
+  <textarea id="deck" rows="3">당첨*1
+꽝*5</textarea>
+  <div class="row" style="margin-top:10px"><div><label for="quick">빠른 채우기</label><select id="quick"><option value="">직접 입력</option><option value="당첨*1\n꽝*5">당첨 1 + 꽝 5</option><option value="벌칙*1\n통과*7">벌칙 1 + 통과 7</option><option value="1등*1\n2등*2\n3등*3\n꽝*14">1·2·3등 + 꽝 (20장)</option><option value="A팀*4\nB팀*4">팀 나누기 4:4</option><option value="1\n2\n3\n4\n5\n6\n7\n8">순서 1~8번</option></select></div></div>
+  <p style="margin-top:10px"><button id="mix">섞어서 카드 만들기</button> <button id="openall" class="ghost">남은 카드 모두 공개</button></p>
+  <p id="dmsg" class="err" role="alert"></p>
+  <p id="dinfo" class="sub" aria-live="polite"></p>
+  <div id="grid" class="grid"></div>
+  <h3>뽑은 순서</h3>
+  <ol id="dhist"></ol>
+</section>
+
+<section class="card" aria-label="당첨자 추첨">
+  <h2 style="margin-top:0">당첨자 추첨 (명단에서 뽑기)</h2>
+  <label for="names">참가자 명단 (한 줄에 한 명 또는 쉼표로. 댓글 닉네임을 그대로 붙여 넣어도 됩니다)</label>
+  <textarea id="names" rows="6">김민준
+이서연
+박지후
+최하윤
+정도윤
+강서준
+조지아
+윤하준</textarea>
+  <label class="chk"><input type="checkbox" id="dedupe" checked> 같은 이름은 한 번만 (중복 응모 제거)</label>
+  <div class="row"><div><label for="wn">당첨 인원</label><input id="wn" type="number" inputmode="numeric" value="2" min="1"></div><div><label for="rn">예비 당첨</label><input id="rn" type="number" inputmode="numeric" value="1" min="0"></div></div>
+  <p style="margin-top:10px"><button id="wgo">당첨자 뽑기</button> <button id="wcopy" class="ghost">결과 복사</button></p>
+  <p id="wmsg" class="err" role="alert"></p>
+  <div id="wout" aria-live="polite"></div>
+</section>
+
+<article>
+<h2>먼저 뽑는 사람이 불리하지 않은가</h2>
+<p>제비뽑기에서 가장 많이 받는 질문입니다. 결론부터 말하면 <b>순서와 상관없이 확률은 같습니다</b>. 당첨 1장, 꽝 5장(모두 6장)이면 첫 번째 사람이 당첨될 확률은 1/6입니다. 두 번째 사람은 '첫 사람이 꽝을 뽑고(5/6) 남은 5장 중 당첨을 뽑을(1/5)' 확률이라 5/6 × 1/5 = 1/6입니다. 세 번째도 5/6 × 4/5 × 1/4 = 1/6로 같습니다. 앞사람 결과를 모르는 상태라면 몇 번째로 뽑든 1/6입니다.</p>
+<p>이 페이지는 이 원리를 그대로 씁니다. '섞어서 카드 만들기'를 누르는 순간 브라우저의 <b>암호용 난수</b>(crypto.getRandomValues)와 피셔–예이츠 섞기로 카드 순서를 정해 두고, 카드를 누르면 그 자리에 있던 결과를 보여 줍니다. 6장이 놓일 수 있는 720가지 순서가 모두 같은 확률이라 어느 카드를 고르든, 몇 번째로 고르든 당첨 확률은 1/6입니다. 자체검사(lots.js)로 '당첨 1장+꽝 4장'을 10만 번 섞어 당첨이 1~5번째 자리에 각각 약 2만 번씩 놓이는지 확인합니다.</p>
+
+<h2>사용법</h2>
+<h3>제비뽑기</h3>
+<p>1) '당첨*1, 꽝*5'처럼 이름 뒤에 별표와 장수를 적습니다. 별표가 없으면 1장입니다. 2) '섞어서 카드 만들기'를 누르면 뒷면 카드가 깔립니다. 3) 휴대폰을 돌려 가며 한 사람씩 카드를 누르면 결과가 나오고, '뽑은 순서'에 몇 번 카드에서 무엇이 나왔는지 쌓입니다. 꽝이 아닌 결과는 노란색으로 표시됩니다. 4) 다 뽑았거나 끝을 확인하고 싶으면 '남은 카드 모두 공개'를 누릅니다.</p>
+<h3>당첨자 추첨</h3>
+<p>1) 참가자 명단을 붙여 넣습니다. 앞의 '@'와 빈 줄은 자동으로 지웁니다. 2) '같은 이름은 한 번만'을 켜 두면 한 사람이 댓글을 여러 번 달아도 한 번만 추첨에 들어갑니다. 이벤트 규칙이 '댓글 1개당 1회'라면 끄세요. 3) 당첨 인원과 예비 당첨 인원을 정하고 '당첨자 뽑기'를 누르면 당첨자와 예비 순번이 나오고, 명단 인원과 추첨 시각이 함께 표시됩니다. 4) '결과 복사'로 공지 글에 붙여 넣으면 됩니다.</p>
+
+<h2>예시</h2>
+<p><b>벌칙 정하기</b>: 8명이 '벌칙*1, 통과*7'로 뽑으면 각자 벌칙 확률은 1/8(12.5%)입니다.</p>
+<p><b>경품 추첨</b>: 20명에게 '1등*1, 2등*2, 3등*3, 꽝*14'를 나누면 1등 5%, 2등 10%, 3등 15%, 꽝 70%입니다. 몇 번째로 뽑든 같습니다.</p>
+<p><b>팀 나누기</b>: 8명이 'A팀*4, B팀*4'를 한 장씩 뽑으면 4대4로 나뉩니다. 8명 중 같은 팀 4명이 정해지는 경우는 70가지이고 모두 같은 확률입니다.</p>
+<p><b>댓글 이벤트</b>: 댓글 120개(중복 제거 후 97명)에서 당첨 5명·예비 3명을 뽑으면, 한 사람이 당첨될 확률은 5/97(약 5.2%)입니다. 당첨자가 연락이 안 되면 예비 1번부터 차례로 넘깁니다.</p>
+
+<h2>자주 묻는 질문</h2>
+<h3>사다리타기·돌림판과 무엇이 다른가요?</h3>
+<p>세 도구 모두 결과를 암호용 난수로 먼저 정하고 그 결과를 보여 주는 방식이라 공정합니다. 사다리타기는 여러 사람에게 결과를 한 번에 나눠 줄 때, 돌림판은 한 판씩 돌려 하나를 고를 때, 제비뽑기는 한 사람씩 직접 카드를 고르는 재미를 줄 때 어울립니다.</p>
+<h3>추첨 결과를 조작하지 않았다는 것을 어떻게 보여 주나요?</h3>
+<p>추첨 화면을 녹화하거나 실시간 방송에서 '당첨자 뽑기'를 누르는 장면을 함께 보여 주는 것이 가장 확실합니다. 결과에 명단 인원과 추첨 시각이 같이 나오므로 캡처해 두면 나중에 설명하기 쉽습니다. 계산 코드(lots.js)도 공개돼 있습니다.</p>
+<h3>명단이 몇 명까지 되나요?</h3>
+<p>수만 명도 즉시 뽑힙니다. 제비 카드는 화면에 그리기 때문에 100장까지입니다.</p>
+<h3>입력한 명단이 저장되나요?</h3>
+<p>아니요. 서버로 보내지 않고 저장하지도 않습니다. 새로 고치면 처음 예시로 돌아갑니다. 개인정보가 들어간 명단도 이 휴대폰·PC 밖으로 나가지 않습니다.</p>
+
+<div class="src">
+<b>기준과 출처</b> (확인일 2026-12-07)<br>
+· 난수: <a href="https://developer.mozilla.org/ko/docs/Web/API/Crypto/getRandomValues">MDN crypto.getRandomValues</a>, 나머지 치우침 없이 거절 표본 사용<br>
+· 섞기·비복원 추첨: 피셔–예이츠 셔플 (<a href="https://en.wikipedia.org/wiki/Fisher%E2%80%93Yates_shuffle">위키백과</a>) — 모든 순서가 같은 확률<br>
+· 순서와 무관한 확률: 비복원 추출에서 k번째 결과의 확률은 첫 번째와 같다(교환 가능성)<br>
+· 계산식은 node lots.js 자체검사로 검증합니다. 연도별로 바뀌는 기준이 없습니다.
+</div>
+
+<h2>다른 도구</h2>
+<a class="next" href="/ladder-game/">여럿에게 결과 나눠 주기 → 사다리타기</a>
+<a class="next" href="/spin-wheel/">하나씩 돌려서 고르기 → 돌림판 돌리기</a>
+<a class="next" href="/percent-calc/">당첨 확률·비율 계산 → 퍼센트 계산기</a>
+<a class="next" href="/">계산기 모음 전체 보기</a>
+</article>
+
+<!-- tool-nav -->
+<nav aria-label="무료 계산기 전체" style="margin:28px 0 0;padding:14px 16px;border-top:1px solid #d0d7de;font-size:.92rem;line-height:1.9"><b>무료 계산기 전체</b><br><a href="/alba-calc/">주휴수당·알바 월급 계산기</a> · <a href="/salary-calc/">연봉 실수령액 계산기</a> · <a href="/severance-calc/">퇴직금 계산기</a> · <a href="/leave-calc/">연차 계산기</a> · <a href="/savings-calc/">예금·적금 이자 계산기</a> · <a href="/pyeong-calc/">평수 계산기</a> · <a href="/percent-calc/">퍼센트 계산기</a> · <a href="/char-count/">글자수 세기</a> · <a href="/age-calc/">만 나이 계산기</a> · <a href="/brokerage-fee/">중개수수료(복비) 계산기</a> · <a href="/acquisition-tax/">취득세 계산기</a> · <a href="/gift-tax/">증여세 계산기</a> · <a href="/elec-calc/">전기요금 계산기</a> · <a href="/date-calc/">날짜·D-day·영업일 계산기</a> · <a href="/lunar-calc/">음력 양력 변환기</a> · <a href="/loan-calc/">대출 이자 계산기</a> · <a href="/stock-avg/">물타기·평단가 계산기</a> · <a href="/vat-calc/">부가세 계산기</a> · <a href="/discharge-calc/">전역일 계산기</a> · <a href="/bmi-calc/">BMI·비만도 계산기</a> · <a href="/bmr-calc/">기초대사량 계산기</a> · <a href="/ovulation-calc/">배란일·임신 주수 계산기</a> · <a href="/car-tax/">자동차세 계산기</a> · <a href="/yearend-calc/">연말정산 계산기</a> · <a href="/insurance-calc/">4대보험 계산기</a> · <a href="/gpa-calc/">학점 계산기</a> · <a href="/ladder-game/">사다리타기</a> · <a href="/spin-wheel/">돌림판 돌리기</a> · <a href="/unit-convert/">단위 변환기</a> · <a href="/timer/">타이머·스톱워치</a> · <a href="/">계산기 모음 홈</a></nav>
+<!-- /tool-nav -->
+<footer>
+  이 제비뽑기는 놀이·추첨 보조용입니다. 돈을 거는 도박에 쓰지 마세요.
+</footer>
+</main>
+<img src="https://hits.sh/kyoobaeklee.github.io/draw-lots.svg" alt="" width="1" height="1" style="position:absolute;left:-9999px">
+<script src="lots.js"></script>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var rnd = function () { return crypto.getRandomValues(new Uint32Array(1))[0]; };
+var esc = function (s) { return s.replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+var deck = [], opened = 0, last = '';
+function isWin(s) { return !/꽝|통과|없음/.test(s); }
+function mix() {
+  $('dmsg').textContent = ''; $('dhist').innerHTML = ''; opened = 0;
+  try { deck = shuffle(parseDeck($('deck').value), rnd); } catch (e) { deck = []; $('grid').innerHTML = ''; $('dinfo').textContent = ''; $('dmsg').textContent = e.message + '.'; return; }
+  $('grid').innerHTML = deck.map(function (_, i) { return '<button class="lot" data-i="' + i + '" aria-label="' + (i + 1) + '번 카드 뒤집기">' + (i + 1) + '</button>'; }).join('');
+  info();
+}
+function info() { $('dinfo').textContent = '전체 ' + deck.length + '장 · 남은 카드 ' + (deck.length - opened) + '장'; }
+function flip(b, auto) {
+  if (b.classList.contains('open')) return;
+  var i = +b.dataset.i, v = deck[i];
+  b.classList.add('open'); if (isWin(v)) b.classList.add('win');
+  b.textContent = v; b.setAttribute('aria-label', (i + 1) + '번 카드: ' + v); opened++;
+  if (!auto) $('dhist').insertAdjacentHTML('beforeend', '<li>' + (i + 1) + '번 카드 → <b>' + esc(v) + '</b></li>');
+  info();
+}
+$('grid').addEventListener('click', function (e) { var b = e.target.closest('.lot'); if (b) flip(b, false); });
+$('mix').addEventListener('click', mix);
+$('openall').addEventListener('click', function () { [].forEach.call(document.querySelectorAll('.lot'), function (b) { flip(b, true); }); });
+$('quick').addEventListener('change', function () { if (this.value) { $('deck').value = this.value.replace(/\\n/g, '\n'); mix(); } });
+$('wgo').addEventListener('click', function () {
+  var list = parseNames($('names').value, $('dedupe').checked), n = Math.floor(+$('wn').value), r = Math.floor(+$('rn').value) || 0;
+  $('wmsg').textContent = ''; $('wout').innerHTML = ''; last = '';
+  if (r < 0) r = 0;
+  try { var res = drawWinners(list, n, r, rnd); } catch (e) { $('wmsg').textContent = e.message + '.'; return; }
+  var when = new Date().toLocaleString('ko-KR');
+  $('wout').innerHTML = '<p class="sub">명단 ' + list.length + '명 중 추첨 · ' + esc(when) + '</p><h3>당첨</h3><ol>' + res.win.map(function (x) { return '<li><b>' + esc(x) + '</b></li>'; }).join('') + '</ol>' +
+    (res.reserve.length ? '<h3>예비 당첨 (순서대로)</h3><ol>' + res.reserve.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : '');
+  last = '[추첨 결과] 명단 ' + list.length + '명 · ' + when + '\n당첨: ' + res.win.join(', ') + (res.reserve.length ? '\n예비: ' + res.reserve.join(', ') : '');
+});
+$('wcopy').addEventListener('click', function () {
+  if (!last) { $('wmsg').textContent = '먼저 당첨자를 뽑아 주세요.'; return; }
+  navigator.clipboard.writeText(last).then(function () { $('wmsg').textContent = ''; $('wcopy').textContent = '복사됨'; setTimeout(function () { $('wcopy').textContent = '결과 복사'; }, 1500); }, function () { $('wmsg').textContent = '복사가 막혀 있습니다. 결과를 길게 눌러 복사하세요.'; });
+});
+mix();
+</script>
+<p style="text-align:center;font-size:.85rem;color:#666;margin:32px 0 16px"><a href="/about.html">사이트 소개·문의</a> · <a href="/privacy.html">개인정보처리방침</a></p>
+</body>
+</html>
